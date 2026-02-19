@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JFM Sales Leaderboard | Seed Realty</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --gold: linear-gradient(135deg,#FFD700,#FFF5B7,#FFC400);
+  --silver: linear-gradient(135deg,#dcdcdc,#f5f5f5,#c0c0c0);
+  --bronze: linear-gradient(135deg,#cd7f32,#f5deb3,#b87333);
+  --card-bg: rgba(255,255,255,0.9);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg,#f3f3f3,#e6e6e6);
+  padding:20px;
+  overflow-x:hidden;
+}
+
+.header{
+  text-align:center;
+  margin-bottom:40px;
+}
+
+.header h1{
+  font-size: clamp(28px,4vw,48px);
+  font-weight:800;
+  background: linear-gradient(to right,#b8860b,#FFD700,#a67c00);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.header p{
+  font-size:18px;
+  color:#666;
+  margin-top:5px;
+}
+
+.board{
+  max-width:900px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.card{
+  display:flex;
+  align-items:center;
+  padding:18px;
+  border-radius:20px;
+  background:var(--card-bg);
+  backdrop-filter: blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  position:relative;
+  transform:translateY(50px);
+  opacity:0;
+  transition:all .8s ease;
+}
+
+.card.show{
+  transform:translateY(0);
+  opacity:1;
+}
+
+.rank{
+  font-size:28px;
+  font-weight:800;
+  width:60px;
+}
+
+.avatar{
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  object-fit:cover;
+  margin-right:15px;
+  border:3px solid #fff;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.details{
+  flex:1;
+}
+
+.name{
+  font-size:20px;
+  font-weight:600;
+}
+
+.sales{
+  font-size:18px;
+  color:#555;
+  margin-top:4px;
+}
+
+.top1{ background:var(--gold); color:#000; }
+.top2{ background:var(--silver); }
+.top3{ background:var(--bronze); }
+
+.top1 .sales,
+.top2 .sales,
+.top3 .sales{
+  color:#111;
+  font-weight:600;
+}
+
+@media(max-width:600px){
+  .card{
+    padding:14px;
+  }
+  .avatar{
+    width:55px;
+    height:55px;
+  }
+  .name{
+    font-size:16px;
+  }
+  .sales{
+    font-size:14px;
+  }
+}
+
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+  z-index:999;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>JFM Sales Leaderboard</h1>
+  <p>Seed Realty Pvt. Ltd.</p>
+</div>
+
+<div class="board" id="leaderboard"></div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+
+const salesData = [
+  { name: "Anjali", sales: 600, image: "Images/Anjali Pandey.png" },
+  { name: "Chaitanya", sales: 510, image: "Images/Chaitanya Sutar.png" },
+  { name: "Rupesh", sales: 420, image: "Images/Rupesh Pandey.png" },
+  { name: "Prashant", sales: 300, image: "Images/Prashant Gupta (2).png" },
+  { name: "Shreya", sales: 280, image: "Images/Shreya.png" }
+];
+
+salesData.sort((a,b)=>b.sales-a.sales);
+
+const board = document.getElementById("leaderboard");
+
+salesData.forEach((person,index)=>{
+  const card=document.createElement("div");
+  card.classList.add("card");
+
+  if(index===0) card.classList.add("top1");
+  if(index===1) card.classList.add("top2");
+  if(index===2) card.classList.add("top3");
+
+  card.innerHTML=`
+    <div class="rank">#${index+1}</div>
+    <img class="avatar" src="${person.image}">
+    <div class="details">
+      <div class="name">${person.name}</div>
+      <div class="sales">₹ ${person.sales} L Sales</div>
+    </div>
+  `;
+
+  board.appendChild(card);
+
+  setTimeout(()=>{
+    card.classList.add("show");
+    if(index<3) launchConfetti();
+  },index*600);
+});
+
+
+// CONFETTI EFFECT
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let pieces=[];
+
+function launchConfetti(){
+  for(let i=0;i<150;i++){
+    pieces.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height- canvas.height,
+      size:Math.random()*8+2,
+      speed:Math.random()*3+2,
+      color:`hsl(${Math.random()*360},100%,50%)`
+    });
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach((p,i)=>{
+    p.y+=p.speed;
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,p.size,p.size);
+    if(p.y>canvas.height) pieces.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
